@@ -191,7 +191,7 @@ test('T01 Вход, выход и повторный вход', async ({ page, s
   await expect(page.getByRole('button', { name: 'Войти в магазин' })).toBeVisible();
   await login(page, shop.identity);
   await test.step('Заголовок после повторного входа', async () => {
-    await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText('Учебная ошибка');
+    await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText('Каталог');
   });
   await screenshot(page, 'T01_Повторный_вход');
 });
