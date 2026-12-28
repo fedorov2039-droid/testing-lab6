@@ -1,0 +1,50 @@
+name: Playwright
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.66.0-noble
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: npm ci
+      - name: Версии инструментов
+        run: |
+          node --version
+          npm --version
+          npx playwright --version
+      - name: Список тестов
+        run: |
+          npx playwright test --project=chromium --list > tests-list.txt
+          cat tests-list.txt
+          for number in 01 02 03 04 05 06; do
+            grep -q "T${number} " tests-list.txt
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tests-list
+          path: tests-list.txt
+          retention-days: 7
+          if-no-files-found: error
+  e2e:
+    needs: collect
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.66.0-noble
+    concurrency:
+      group: store
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: npm ci
+      - name: Запуск Chromium
+        run: npx playwright test --project=chromium --reporter=list
+        env:
+          STUDENT_NAME: ${{ secrets.STUDENT_NAME }}
+          STUDENT_GROUP: ${{ secrets.STUDENT_GROUP }}
